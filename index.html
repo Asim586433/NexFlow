@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexFlow | Unify Code. Deploy Everywhere.</title>
+    <meta name="description" content="The ultimate cross-platform development orchestration platform for modern teams.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. CORE VARIABLES & RESET
+           ========================================= */
+        :root {
+            /* Brand Colors */
+            --primary: #4F46E5; 
+            --primary-dark: #4338ca;
+            --secondary: #06B6D4; 
+            --accent: #F43F5E; 
+            --success: #10B981; 
+            
+            /* Surfaces */
+            --bg-body: #ffffff;
+            --bg-light: #f8fafc;
+            --bg-dashboard: #0f172a; 
+            --bg-card-dark: #1e293b;
+            
+            /* Text */
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --text-light: #f8fafc;
+            --text-muted-light: #94a3b8;
+
+            /* UI Elements */
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-glow: 0 0 20px rgba(79, 70, 229, 0.3);
+            
+            --nav-height: 70px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; transition: 0.2s ease; }
+        ul { list-style: none; }
+        button { cursor: pointer; border: none; font-family: inherit; }
+        input, textarea { font-family: inherit; }
+
+        /* =========================================
+           2. UTILITIES & COMPONENTS
+           ========================================= */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-4 { gap: 1rem; }
+        .text-center { text-align: center; }
+        .hidden { display: none !important; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        
+        .h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+        .h2 { font-size: 2.25rem; font-weight: 700; margin-bottom: 1rem; }
+        .h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .text-lg { font-size: 1.125rem; color: var(--text-muted); }
+        .gradient-text { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.75rem 1.5rem; font-weight: 600; border-radius: var(--radius-sm); transition: 0.2s; }
+        .btn-primary { background-color: var(--primary); color: white; box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39); }
+        .btn-primary:hover { background-color: var(--primary-dark); transform: translateY(-1px); }
+        .btn-outline { border: 2px solid #e2e8f0; background: transparent; color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-ghost { background: transparent; color: var(--text-muted); }
+        .btn-ghost:hover { background: #f1f5f9; color: var(--primary); }
+
+        /* Cards */
+        .card { background: white; border-radius: var(--radius-md); padding: 2rem; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .form-input { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); transition: 0.2s; }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; border-left: 4px solid var(--primary); animation: fadeIn 0.3s ease; min-width: 300px; }
+        .toast.success { border-left-color: var(--success); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* =========================================
+           3. LAYOUT: HEADER & FOOTER
+           ========================================= */
+        header { position: sticky; top: 0; width: 100%; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid #e2e8f0; }
+        .nav-content { height: var(--nav-height); }
+        .logo { font-weight: 800; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); }
+        .logo svg { width: 32px; height: 32px; color: var(--primary); }
+        .nav-links { display: flex; gap: 2rem; font-weight: 500; color: var(--text-muted); }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        
+        footer { padding: 60px 0 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 0.9rem; color: var(--text-muted); margin-top: auto; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem; }
+        .footer-bottom { text-align: center; padding-top: 2rem; border-top: 1px solid #e2e8f0; }
+
+        /* =========================================
+           4. PAGE SPECIFIC STYLES
+           ========================================= */
+        
+        /* Landing Hero */
+        .hero { padding: 120px 0 80px; background: radial-gradient(circle at 50% 50%, #f1f5f9 0%, #ffffff 100%); }
+        .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        
+        /* Internal Page Layout */
+        .page-header { padding: 80px 0 40px; background: white; border-bottom: 1px solid #e2e8f0; margin-bottom: 40px; }
+        .content-max { max-width: 800px; margin: 0 auto; }
+        .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+        .blog-img { width: 100%; height: 200px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 1rem; }
+
+        /* Dashboard Styles */
+        #app-dashboard { display: none; min-height: 100vh; background-color: var(--bg-dashboard); color: var(--text-light); }
+        .dash-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--bg-card-dark); border-right: 1px solid #334155; padding: 1.5rem; display: flex; flex-direction: column; position: fixed; height: 100%; }
+        .dash-main { flex: 1; margin-left: 260px; padding: 2rem; }
+        .dash-card { background: var(--bg-card-dark); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid #334155; }
+        .dash-link { padding: 0.75rem 1rem; border-radius: var(--radius-sm); color: var(--text-muted-light); display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; cursor: pointer; }
+        .dash-link:hover, .dash-link.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); }
+
+        /* 404 Page */
+        .error-page { text-align: center; padding: 100px 0; }
+        .error-code { font-size: 8rem; font-weight: 800; color: var(--primary); line-height: 1; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-grid, .footer-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; } 
+            .sidebar { transform: translateX(-100%); z-index: 200; transition: 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .dash-main { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <main id="app">
+        
+        <!-- =========================
+             LANDING PAGES GROUP
+             ========================= -->
+        <div id="view-landing-group">
+            
+            <header>
+                <div class="container nav-content flex justify-between items-center">
+                    <a href="#home" class="logo" onclick="app.router.navigate('home')">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+                        NexFlow
+                    </a>
+                    <nav class="nav-links">
+                        <a href="#features" onclick="app.router.navigate('home')">Features</a>
+                        <a href="#about" onclick="app.router.navigate('about')">About</a>
+                        <a href="#blog" onclick="app.router.navigate('blog')">Blog</a>
+                        <a href="#contact" onclick="app.router.navigate('contact')">Contact</a>
+                    </nav>
+                    <div class="flex gap-4">
+                        <button class="btn btn-outline" onclick="app.router.navigate('dashboard')">Log In</button>
+                        <button class="btn btn-primary" onclick="app.router.navigate('dashboard')">Get Started</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VIEW: HOME -->
+            <div id="view-home" class="page-view">
+                <section class="hero">
+                    <div class="container hero-grid">
+                        <div>
+                            <h1 class="h1">Unify Code.<br><span class="gradient-text">Deploy Everywhere.</span></h1>
+                            <p class="text-lg">The single source of truth for your cross-platform projects. Build web and mobile apps with a shared codebase.</p>
+                            <div class="flex gap-4 mt-4">
+                                <button class="btn btn-primary" onclick="app.router.navigate('dashboard')">Start Building Free</button>
+                                <button class="btn btn-outline" onclick="app.router.navigate('docs')">Read the Docs</button>
+                            </div>
+                        </div>
+                        <div class="card" style="height: 350px; display: flex; align-items: center; justify-content: center; background: #1e293b; border:none;">
+                            <!-- Simple Visual Placeholder -->
+                            <div style="color: white; text-align: center;">
+                                <svg width="80" height="80" fill="none" stroke="var(--secondary)" stroke-width="1.5" viewBox="0 0 24 24" style="margin: 0 auto 1rem;"><path d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
+                                <p>Interactive Platform Visualization</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="container" style="padding: 80px 20px;">
+                    <h2 class="h2 text-center">Why NexFlow?</h2>
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 3rem;">
+                        <div class="card"><h3>Unified API</h3><p class="text-lg">One endpoint for web, mobile, and backend.</p></div>
+                        <div class="card"><h3>Real-time Sync</h3><p class="text-lg">Data updates instantly across all clients.</p></div>
+                        <div class="card"><h3>Edge Deploy</h3><p class="text-lg">Global CDN deployment in seconds.</p></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW: ABOUT -->
+            <div id="view-about" class="page-view hidden">
+                <div class="page-header">
+                    <div class="container text-center">
+                        <h1 class="h1">About Us</h1>
+                        <p class="text-lg">Empowering developers to build the impossible.</p>
+                    </div>
+                </div>
+                <div class="container content-max">
+                    <div class="card mb-4">
+                        <h2>Our Mission</h2>
+                        <p class="text-lg">NexFlow was founded in 2023 with a simple goal: to eliminate the friction between backend logic and frontend presentation. We believe developers should spend their time solving business problems, not configuring Webpack or managing API versions.</p>
+                    </div>
+                    <div class="card">
+                        <h2>The Team</h2>
+                        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem; text-align: center;">
+                            <div>
+                                <img src="https://picsum.photos/seed/ceo/150/150" alt="CEO" style="border-radius: 50%; margin: 0 auto 1rem;">
+                                <h4>Alex Mercer</h4>
+                                <span style="color: var(--text-muted);">Co-Founder & CEO</span>
+                            </div>
+                            <div>
+                                <img src="https://picsum.photos/seed/cto/150/150" alt="CTO" style="border-radius: 50%; margin: 0 auto 1rem;">
+                                <h4>Sarah Lin</h4>
+                                <span style="color: var(--text-muted);">CTO</span>
+                            </div>
+                            <div>
+                                <img src="https://picsum.photos/seed/des/150/150" alt="Design" style="border-radius: 50%; margin: 0 auto 1rem;">
+                                <h4>Jordan Lee</h4>
+                                <span style="color: var(--text-muted);">Head of Product</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: BLOG -->
+            <div id="view-blog" class="page-view hidden">
+                <div class="page-header">
+                    <div class="container">
+                        <h1 class="h1">The Log</h1>
+                        <p class="text-lg">Latest news, tutorials, and updates from the NexFlow team.</p>
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="blog-grid">
+                        <div class="card">
+                            <img src="https://picsum.photos/seed/blog1/400/200" alt="Blog 1" class="blog-img">
+                            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">PRODUCT</span>
+                            <h3>Announcing NexFlow 2.0</h3>
+                            <p class="text-lg">We have completely rewritten our engine for 50% faster build times.</p>
+                            <button class="btn btn-ghost" style="padding-left: 0; margin-top: 1rem;">Read More &rarr;</button>
+                        </div>
+                        <div class="card">
+                            <img src="https://picsum.photos/seed/blog2/400/200" alt="Blog 2" class="blog-img">
+                            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">TUTORIAL</span>
+                            <h3>Getting Started with State Sync</h3>
+                            <p class="text-lg">A deep dive into how we handle offline-first data synchronization.</p>
+                            <button class="btn btn-ghost" style="padding-left: 0; margin-top: 1rem;">Read More &rarr;</button>
+                        </div>
+                        <div class="card">
+                            <img src="https://picsum.photos/seed/blog3/400/200" alt="Blog 3" class="blog-img">
+                            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">ENGINEERING</span>
+                            <h3>Scaling to 10M Requests</h3>
+                            <p class="text-lg">Lessons learned from our Black Friday infrastructure scaling.</p>
+                            <button class="btn btn-ghost" style="padding-left: 0; margin-top: 1rem;">Read More &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: CONTACT -->
+            <div id="view-contact" class="page-view hidden">
+                <div class="page-header">
+                    <div class="container text-center">
+                        <h1 class="h1">Contact Us</h1>
+                        <p class="text-lg">Have questions? We'd love to hear from you.</p>
+                    </div>
+                </div>
+                <div class="container" style="max-width: 600px;">
+                    <div class="card">
+                        <form onsubmit="app.handlers.submitContact(event)">
+                            <div class="form-group">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-input" required placeholder="Jane Doe">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-input" required placeholder="jane@company.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Message</label>
+                                <textarea class="form-input" rows="5" required placeholder="How can we help?"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: PRIVACY -->
+            <div id="view-privacy" class="page-view hidden">
+                <div class="container content-max" style="padding-top: 40px;">
+                    <h1 class="h2">Privacy Policy</h1>
+                    <p class="text-lg">Last updated: October 2023</p>
+                    <div class="card mt-4">
+                        <h3>1. Data Collection</h3>
+                        <p class="text-lg">We collect email addresses and usage data to improve our services.</p>
+                        <br>
+                        <h3>2. Data Usage</h3>
+                        <p class="text-lg">Your data is never sold to third parties. We use it strictly for service delivery.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: TERMS -->
+            <div id="view-terms" class="page-view hidden">
+                <div class="container content-max" style="padding-top: 40px;">
+                    <h1 class="h2">Terms of Service</h1>
+                    <div class="card mt-4">
+                        <h3>1. Acceptance</h3>
+                        <p class="text-lg">By using NexFlow, you agree to these terms.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: 404 -->
+            <div id="view-404" class="page-view hidden">
+                <div class="container error-page">
+                    <div class="error-code">404</div>
+                    <h2 class="h2">Page Not Found</h2>
+                    <p class="text-lg">The page you are looking for doesn't exist or has been moved.</p>
+                    <button class="btn btn-primary mt-4" onclick="app.router.navigate('home')">Go Home</button>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer>
+                <div class="container">
+                    <div class="footer-grid">
+                        <div>
+                            <span class="footer-logo">NexFlow</span>
+                            <p>The next generation cross-platform platform.</p>
+                        </div>
+                        <div>
+                            <h4>Company</h4>
+                            <ul>
+                                <li><a href="#about" onclick="app.router.navigate('about')">About</a></li>
+                                <li><a href="#blog" onclick="app.router.navigate('blog')">Blog</a></li>
+                                <li><a href="#contact" onclick="app.router.navigate('contact')">Contact</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Legal</h4>
+                            <ul>
+                                <li><a href="#privacy" onclick="app.router.navigate('privacy')">Privacy Policy</a></li>
+                                <li><a href="#terms" onclick="app.router.navigate('terms')">Terms of Service</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="footer-bottom">
+                        &copy; 2023 NexFlow Inc.
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- =========================
+             DASHBOARD APP GROUP
+             ========================= -->
+        <div id="view-dashboard" class="hidden">
+            <div class="dash-layout">
+                <aside class="sidebar">
+                    <div class="logo" style="color: white; margin-bottom: 2rem;">
+                        <svg viewBox="0 0 24 24" fill="var(--secondary)" style="width: 24px; height: 24px;"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+                        NexFlow
+                    </div>
+                    <nav>
+                        <div class="dash-link active" onclick="app.toast('Overview selected')">Overview</div>
+                        <div class="dash-link" onclick="app.toast('Projects loading...')">Projects</div>
+                        <div class="dash-link" onclick="app.toast('Analytics loading...')">Analytics</div>
+                        <div class="dash-link" onclick="app.toast('Team settings...')">Settings</div>
+                    </nav>
+                    <div style="margin-top: auto;">
+                        <div class="dash-link" onclick="app.router.navigate('home')">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                            Back to Site
+                        </div>
+                    </div>
+                </aside>
+                <div class="dash-main">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="h2" style="margin:0; color:white;">Dashboard</h2>
+                        <div class="flex gap-4">
+                             <button class="btn btn-primary">New Project</button>
+                        </div>
+                    </div>
+
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <div class="dash-card">
+                            <h4 style="color:var(--text-muted-light); font-weight:500;">Total Users</h4>
+                            <div style="font-size: 2rem; font-weight: 700; color: white;">12,405</div>
+                        </div>
+                        <div class="dash-card">
+                            <h4 style="color:var(--text-muted-light); font-weight:500;">Active Sessions</h4>
+                            <div style="font-size: 2rem; font-weight: 700; color: white;">843</div>
+                        </div>
+                        <div class="dash-card">
+                            <h4 style="color:var(--text-muted-light); font-weight:500;">Revenue (MO)</h4>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">$45,200</div>
+                        </div>
+                    </div>
+
+                    <div class="dash-card" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                        <span style="color: var(--text-muted-light);">Interactive Chart Component Placeholder</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * NexFlow Single Page Application Logic
+         */
+        const app = {
+            router: {
+                routes: ['home', 'about', 'blog', 'contact', 'privacy', 'terms', 'dashboard', '404'],
+                
+                navigate(viewName) {
+                    // Hide all main views
+                    document.getElementById('view-landing-group').classList.add('hidden');
+                    document.getElementById('view-dashboard').classList.add('hidden');
+                    
+                    // Hide all sub-views within landing group
+                    document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+
+                    // Handle Navigation
+                    if (viewName === 'dashboard') {
+                        document.getElementById('view-dashboard').classList.remove('hidden');
+                    } else {
+                        document.getElementById('view-landing-group').classList.remove('hidden');
+                        const target = document.getElementById(`view-${viewName}`);
+                        
+                        if (target) {
+                            target.classList.remove('hidden');
+                            window.scrollTo(0,0);
+                        } else {
+                            // 404 handling
+                            document.getElementById('view-404').classList.remove('hidden');
+                        }
+                    }
+                }
+            },
+
+            handlers: {
+                submitContact(e) {
+                    e.preventDefault();
+                    app.toast('Message sent! We will contact you shortly.', 'success');
+                    e.target.reset();
+                }
+            },
+
+            toast(msg, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const div = document.createElement('div');
+                div.className = `toast ${type}`;
+                div.innerHTML = `<span>${msg}</span>`;
+                container.appendChild(div);
+                setTimeout(() => {
+                    div.style.opacity = '0';
+                    setTimeout(() => div.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        // Initialize Router based on Hash or Default to Home
+        window.addEventListener('load', () => {
+            const hash = window.location.hash.replace('#', '');
+            app.router.navigate(hash || 'home');
+        });
+
+        // Handle Back/Forward Browser Buttons
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '');
+            app.router.navigate(hash || 'home');
+        });
+
+    </script>
+</body>
+</html>
